@@ -19,10 +19,15 @@
                aria-haspopup="true" aria-expanded="false">
                 <img src="static/img/ava.png">
             </a>
-<!--            <div class="dropdown-menu" aria-labelledby="avatarDropdown">-->
-<!--                <a class="dropdown-item" href="#">Имя: {{ current_user.name }}</a>-->
-<!--                <a class="dropdown-item" href="/logout">Выйти</a>-->
-<!--            </div>-->
+            <div class="dropdown-menu" aria-labelledby="avatarDropdown">
+                {% if portal_user %}
+                <span class="dropdown-item-text">Игрок: {{ portal_user.name }}</span>
+                <span class="dropdown-item-text">Очки портала: <b>{{ portal_user.points }}</b></span>
+                {% else %}
+                <span class="dropdown-item-text">Гость (не авторизован)</span>
+                <a class="dropdown-item" href="/login">Войти для начисления баллов</a>
+                {% endif %}
+            </div>
         </div>
         <a class="navbar-brand" href="#">{{user_points}}</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
@@ -43,6 +48,9 @@
 </nav>
 
 <header class="header-mode1">
+    {% if level_label %}
+    <div class="small text-muted mb-1">{{ level_label }}</div>
+    {% endif %}
     {% if correct_question != len_lst_tasks %}
     <h1>{{question}}</h1>
     {% else %}

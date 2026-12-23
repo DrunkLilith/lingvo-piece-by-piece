@@ -19,10 +19,15 @@
                aria-haspopup="true" aria-expanded="false">
                 <img src="static/img/ava.png">
             </a>
-<!--            <div class="dropdown-menu" aria-labelledby="avatarDropdown">-->
-<!--                <a class="dropdown-item" href="#">Имя: {{ current_user.name }}</a>-->
-<!--                <a class="dropdown-item" href="/logout">Выйти</a>-->
-<!--            </div>-->
+            <div class="dropdown-menu" aria-labelledby="avatarDropdown">
+                {% if portal_user %}
+                <span class="dropdown-item-text">Игрок: {{ portal_user.name }}</span>
+                <span class="dropdown-item-text">Очки: <b>{{ portal_user.points }}</b></span>
+                {% else %}
+                <span class="dropdown-item-text">Гость (не авторизован)</span>
+                <a class="dropdown-item" href="/login">Войти для начисления баллов</a>
+                {% endif %}
+            </div>
         </div>
 
         <a class="navbar-brand" href="#">{{user_points}}</a>
@@ -38,23 +43,57 @@
                 <li class="nav-item">
                     <a class="nav-link" href="/">На главную</a>
                 </li>
+                {% if not portal_user %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/login">Войти</a>
+                </li>
+                {% endif %}
             </ul>
         </div>
     </div>
 </nav>
 
 <div>
-    <header class="header-select-level">
-        <h1>Выберите режим игры:</h1>
+    <header class="header-select-level level-menu-header">
+        <h1>Выберите уровень:</h1>
     </header>
 
-    <form method="POST" class="button-container-select-level">
-        <button type="submit" class="btn button-select-level" name="btn" value="1">Первый режим</button>
-    </form>
+    {% if last_award %}
+    <div class="container px-3 mb-3">
+        <div class="alert {{ 'alert-success' if last_award.credited else 'alert-warning' }} text-center mb-0" role="alert">
+            {% if last_award.level_label %}
+            <div><b>{{ last_award.level_label }}</b></div>
+            {% endif %}
+            Животное «{{ last_award.animal }}» собрано! {{ last_award.message }}
+            {% if not last_award.credited and not portal_user %}
+            <div class="mt-2">
+                <a href="/login" class="btn btn-sm btn-warning">Войти для начисления баллов</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
 
-    <form method="POST" class="button-container-select-level">
-        <button type="submit" class="btn button-select-level" name="btn" value="2">Второй режим</button>
-    </form>
+    <div class="level-menu-container">
+        {% for section in sections %}
+        <section class="level-section">
+            <h2 class="level-section-title">{{ section.title }}</h2>
+            <form method="POST" class="level-grid">
+                {% for level in section.levels %}
+                <button type="submit"
+                        class="btn button-select-level level-btn {{ 'level-btn-done' if level.completed else '' }}"
+                        name="animal_id"
+                        value="{{ level.id }}">
+                    <span>{{ level.title }}</span>
+                    {% if level.completed %}
+                    <span class="level-done-badge" title="Пройдено">&#10003;</span>
+                    {% endif %}
+                </button>
+                {% endfor %}
+            </form>
+        </section>
+        {% endfor %}
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"

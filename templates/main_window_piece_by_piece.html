@@ -19,10 +19,15 @@
                    aria-haspopup="true" aria-expanded="false">
                     <img src="static/img/ava.png">
                 </a>
-<!--                <div class="dropdown-menu" aria-labelledby="avatarDropdown">-->
-<!--                    <a class="dropdown-item" href="#">Имя: {{ current_user.name }}</a>-->
-<!--                    <a class="dropdown-item" href="/logout">Выйти</a>-->
-<!--                </div>-->
+                <div class="dropdown-menu" aria-labelledby="avatarDropdown">
+                    {% if portal_user %}
+                    <span class="dropdown-item-text">Игрок: {{ portal_user.name }}</span>
+                    <span class="dropdown-item-text">Очки: <b>{{ portal_user.points }}</b></span>
+                    {% else %}
+                    <span class="dropdown-item-text">Гость (не авторизован)</span>
+                    <a class="dropdown-item" href="/login">Войти для начисления баллов</a>
+                    {% endif %}
+                </div>
      
             </div>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
@@ -38,6 +43,11 @@
                     <li class="nav-item">
                         <a class="nav-link" href="/rules">Правила</a>
                     </li>
+                    {% if not portal_user %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login">Войти</a>
+                    </li>
+                    {% endif %}
                 </ul>
             </div>
         </div>
@@ -49,6 +59,13 @@
     <div class="main-about-project">
         <p>Используя слова на осетинком языке, попытайся собрать животное по частям</p>
     </div>
+    {% if portal_user %}
+    <div class="px-3 mt-2 text-center">
+        <div class="badge text-bg-dark fs-6 px-3 py-2">
+            Игрок: {{ portal_user.name }} &bull; Очки: {{ portal_user.points }}
+        </div>
+    </div>
+    {% endif %}
     <div class="main-rules">
         <a class="btn btn-secondary" href="/rules">Правила</a>
     </div>
